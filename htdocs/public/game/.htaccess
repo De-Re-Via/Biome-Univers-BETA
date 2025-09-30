@@ -1,0 +1,28 @@
+# /public/game/.htaccess  — keep this *only* in the game folder
+
+# Serve index.html for the folder
+DirectoryIndex index.html
+
+# Stop any rewrite rules inherited from parents
+RewriteEngine Off
+
+# Make sure JS modules / CSS have the right MIME
+AddType application/javascript .js .mjs
+AddType text/css .css
+
+# You don't want PHP executing here (game is static)
+RemoveHandler .php
+RemoveType .php
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+
+# (Optional) allow the site itself to fetch local assets
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Access-Control-Allow-Origin "https://biomeunivers.infinityfree.me"
+  Header set Access-Control-Allow-Methods "GET,OPTIONS"
+  Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
+
+Options -Indexes

@@ -1,0 +1,15 @@
+# --- assets: laisser passer les fichiers statiques, sans réécriture ---
+Options -Indexes
+RewriteEngine Off
+
+<IfModule mod_authz_core.c>
+  Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Allow from all
+</IfModule>
+
+# (optionnel pour supprimer le faux "CORS" d'InfinityFree sur 4xx)
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>

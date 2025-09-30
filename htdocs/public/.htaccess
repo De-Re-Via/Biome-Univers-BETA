@@ -1,0 +1,40 @@
+# --- [Admin World Events] Whitelist (doit être AVANT toute autre règle) ---
+# Laisse passer tels quels nos endpoints admin (pas de réécriture, pas de proxy).
+RewriteEngine On
+RewriteRule ^admin/(bootstrap|events_create|activate_apply)\.php$ - [L]
+# Le JS charge aussi les templates HTML :
+RewriteRule ^admin/templates\.html$ - [L]
+# --------------------------------------------------------------------------
+
+
+# Si tu as un FilesMatch ou autre qui bloque les .php globalement,
+# on ouvre explicitement l’accès pour les .php du sous-dossier /admin
+<IfModule mod_authz_core.c>
+  <FilesMatch "^admin/(bootstrap|events_create|activate_apply)\.php$">
+    Require all granted
+  </FilesMatch>
+</IfModule>
+
+
+Options -Indexes
+
+# Refléter l'Origin si présent (sinon *)
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Origin "^https?://.+" ORIGIN=$0
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Access-Control-Allow-Origin "%{ORIGIN}e" env=ORIGIN
+  Header always set Access-Control-Allow-Origin "*" env=!ORIGIN
+  Header always set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+  Header always set Access-Control-Allow-Headers "Content-Type, X-U, X-X, X-G"
+  Header always set Access-Control-Max-Age "86400"
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Les préflights OPTIONS sur biome.php NE SONT PAS réécrits ailleurs
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_METHOD} =OPTIONS
+  RewriteRule ^biome\.php$ - [L]
+</IfModule>

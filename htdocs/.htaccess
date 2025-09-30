@@ -1,0 +1,39 @@
+# /htdocs/.htaccess
+
+# ——— Redirection vers HTTPS + apex (sans www) ———
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^biomeunivers\.infinityfree\.me$ [NC]
+RewriteRule ^(.*)$ https://biomeunivers.infinityfree.me/$1 [L,R=301]
+
+# ——— Réglages généraux sûrs ———
+Options -MultiViews
+DirectoryIndex public/index.php
+
+# Autorise le header Authorization à atteindre PHP si jamais tu l'utilises
+SetEnvIf Authorization .+ HTTP_AUTHORIZATION=$0
+
+# ——— Réécriture ———
+RewriteEngine On
+RewriteBase /
+
+# 0) Laisse passer tel quel si c'est déjà un vrai fichier/dossier
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# 1) Expose quelques chemins "racine" utiles (évite les 404 → redirection externe InfinityFree)
+#    → ces règles mappent /X vers /public/X
+RewriteRule ^stats_player\.php$     public/stats_player.php     [L,QSA]
+RewriteRule ^biome\.php$            public/biome.php            [L,QSA]
+RewriteRule ^favicon\.ico$          public/assets/favicon.ico   [L]
+
+# 2) Expose les répertoires publics fréquents
+RewriteRule ^assets/(.*)$           public/assets/$1            [L,QSA]
+RewriteRule ^api/(.*)$              public/api/$1               [L,QSA]
+RewriteRule ^game/(.*)$             public/game/$1              [L,QSA]
+RewriteRule ^media/(.*)$            public/media/$1             [L,QSA]
+RewriteRule ^src/(.*)$              public/src/$1               [L,QSA]
+
+# 3) Catch-all : tout le reste va vers /public/<chemin>
+RewriteRule ^(.*)$                  public/$1                   [L,QSA]
